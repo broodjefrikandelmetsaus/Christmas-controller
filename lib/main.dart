@@ -632,15 +632,20 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
               ),
             ],
           ),
-          Slider(
-            value: _speed,
-            min: 0.5,
-            max: 2.5,
-            divisions: 20,
-            activeTrackColor: ChristmasPremiumApp.red,
-            inactiveTrackColor: ChristmasPremiumApp.line,
-            onChanged: (value) => setState(() => _speed = value),
-            onChangeEnd: _changeSpeed,
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: ChristmasPremiumApp.red,
+              inactiveTrackColor: ChristmasPremiumApp.line,
+              thumbColor: ChristmasPremiumApp.red,
+            ),
+            child: Slider(
+              value: _speed,
+              min: 0.5,
+              max: 2.5,
+              divisions: 20,
+              onChanged: (value) => setState(() => _speed = value),
+              onChangeEnd: _changeSpeed,
+            ),
           ),
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
