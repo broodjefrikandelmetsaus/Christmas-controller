@@ -23,6 +23,11 @@ mkdir -p "$PACKAGE_DIR"
 install -m 0644 platform/android/MainActivity.kt "$PACKAGE_DIR/MainActivity.kt"
 install -m 0644 platform/android/HueEffectService.kt "$PACKAGE_DIR/HueEffectService.kt"
 
+# Install the custom Christmas launcher icon.
+ICON_DIR="android/app/src/main/res/drawable-nodpi"
+mkdir -p "$ICON_DIR"
+install -m 0644 platform/android/christmas_icon.jpg "$ICON_DIR/christmas_icon.jpg"
+
 python3 - <<'PY'
 from pathlib import Path
 
@@ -59,6 +64,7 @@ if "HueEffectService" not in text:
     text = text.replace("</application>", service + "\n    </application>", 1)
 
 text = text.replace('android:label="christmas_premium_hue"', 'android:label="Christmas Premium"')
+text = text.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/christmas_icon"')
 manifest.write_text(text, encoding="utf-8")
 PY
 
