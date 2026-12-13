@@ -8,12 +8,20 @@ import android.app.Service
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.util.Base64
 import android.util.Log
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import androidx.core.app.NotificationCompat
 import java.net.URL
 import java.net.URLEncoder
+import java.security.KeyStore
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -39,6 +47,7 @@ class HueEffectService : Service() {
         private const val CHANNEL_ID = "christmas_premium_effect"
         private const val NOTIFICATION_ID = 2401
         private const val PREFS = "christmas_controller"
+        private const val KEY_ALIAS = "christmas_premium_hue_service_key"
 
         // These are the only lights this service is allowed to change.
         private val lightIds = listOf("2", "7", "16", "18", "21", "27", "28", "29")
@@ -101,20 +110,78 @@ class HueEffectService : Service() {
         bridgeIp = intent?.getStringExtra(EXTRA_BRIDGE_IP)
             ?: preferences.getString("bridgeIp", bridgeIp)
             ?: bridgeIp
-        username = intent?.getStringExtra(EXTRA_USERNAME)
-            ?: preferences.getString("username", username)
+        val suppliedUsername = intent?.getStringExtra(EXTRA_USERNAME)
+        username = suppliedUsername
+            ?: decryptUsername(preferences.getString("username_enc", null))
             ?: username
         speed = (intent?.getDoubleExtra(EXTRA_SPEED, -1.0) ?: -1.0)
             .takeIf { it > 0.0 }
             ?: preferences.getFloat("speed", 1.0f).toDouble()
         mixMode = intent?.getBooleanExtra(EXTRA_MIX, preferences.getBoolean("mix", false))
             ?: preferences.getBoolean("mix", false)
-        preferences.edit()
+        val editor = preferences.edit()
             .putString("bridgeIp", bridgeIp)
-            .putString("username", username)
             .putFloat("speed", speed.toFloat())
             .putBoolean("mix", mixMode)
-            .apply()
+            .remove("username")
+        if (!suppliedUsername.isNullOrBlank()) {
+            try {
+                editor.putString("username_enc", encryptUsername(suppliedUsername))
+            } catch (error: Exception) {
+                Log.e(TAG, "Could not securely persist the Hue API username.", error)
+            }
+        }
+        editor.apply()
+    }
+
+
+    private fun getOrCreateSecretKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore")
+        keyStore.load(null)
+        val existing = keyStore.getKey(KEY_ALIAS, null)
+        if (existing is SecretKey) return existing
+
+        val generator = KeyGenerator.getInstance(
+            KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
+        )
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun encryptUsername(value: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
+        val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)
+    }
+
+    private fun decryptUsername(encoded: String?): String? {
+        if (encoded.isNullOrBlank()) return null
+        return try {
+            val payload = Base64.decode(encoded, Base64.NO_WRAP)
+            if (payload.size <= 12) return null
+            val iv = payload.copyOfRange(0, 12)
+            val encrypted = payload.copyOfRange(12, payload.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                getOrCreateSecretKey(),
+                GCMParameterSpec(128, iv)
+            )
+            String(cipher.doFinal(encrypted), Charsets.UTF_8)
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not decrypt the saved Hue API username.", error)
+            null
+        }
     }
 
     private fun scheduleLoop() {
