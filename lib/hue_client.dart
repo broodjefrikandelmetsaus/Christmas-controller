@@ -157,11 +157,13 @@ class HueClient {
     }
 
     String? sceneId;
+    String sceneGroup = '0';
     for (final entry in result.entries) {
       final scene = entry.value;
       if (scene is Map &&
           scene['name']?.toString().trim().toLowerCase() == 'ontspannen') {
         sceneId = entry.key;
+        sceneGroup = scene['group']?.toString() ?? '0';
         break;
       }
     }
@@ -174,7 +176,7 @@ class HueClient {
 
     await _request(
       'PUT',
-      '/groups/0/action',
+      '/groups/$sceneGroup/action',
       username: username,
       body: {'scene': sceneId},
     );
