@@ -166,7 +166,7 @@ class HueEffectService : Service() {
     }
 
     private fun putLightState(id: String, color: HueColor) {
-        val body = """{"on":true,"bri":\${color.brightness},"hue":\${color.hue},"sat":\${color.saturation},"transitiontime":\${transitionTime()}}"""
+        val body = """{"on":true,"bri":${color.brightness},"hue":${color.hue},"sat":${color.saturation},"transitiontime":${transitionTime()}}"""
         request("PUT", "/lights/$id/state", body)
     }
 
