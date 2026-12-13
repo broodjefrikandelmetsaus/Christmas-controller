@@ -822,7 +822,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
               _textField(
                 controller: _ipController,
                 hint: '192.168.178.59',
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.text,
               ),
               const SizedBox(height: 16),
               const _FieldLabel('HUE API USERNAME'),
