@@ -38,6 +38,8 @@ jobs:
         run: flutter pub get
       - name: Analyze Dart
         run: flutter analyze
+      - name: Run unit tests
+        run: flutter test
       - name: Build release APK
         run: flutter build apk --release
       - name: Upload APK
