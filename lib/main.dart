@@ -480,7 +480,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
       key: const PageStorageKey('control'),
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       children: [
-        const Text('LIGHTS IN\\nMOTION', style: TextStyle(
+        const Text('LIGHTS IN\nMOTION', style: TextStyle(
           color: ChristmasPremiumApp.paper,
           fontSize: 37,
           fontWeight: FontWeight.w800,
@@ -533,7 +533,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
             children: [
               Expanded(
                 child: Text(
-                  isActive ? 'Christmas\\ncycle' : 'Ready when\\nyou are.',
+                  isActive ? 'Christmas\ncycle' : 'Ready when\nyou are.',
                   style: const TextStyle(
                     color: ChristmasPremiumApp.paper,
                     fontSize: 29,
@@ -792,7 +792,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
       key: const PageStorageKey('bridge'),
       padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       children: [
-        const Text('BRIDGE\\nSETUP', style: TextStyle(
+        const Text('BRIDGE\nSETUP', style: TextStyle(
           color: ChristmasPremiumApp.paper,
           fontSize: 37,
           fontWeight: FontWeight.w800,
