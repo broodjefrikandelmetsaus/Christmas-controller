@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'hue_client.dart';
@@ -637,8 +637,8 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
             min: 0.5,
             max: 2.5,
             divisions: 20,
-            activeColor: ChristmasPremiumApp.red,
-            inactiveColor: ChristmasPremiumApp.line,
+            activeTrackColor: ChristmasPremiumApp.red,
+            inactiveTrackColor: ChristmasPremiumApp.line,
             onChanged: (value) => setState(() => _speed = value),
             onChangeEnd: _changeSpeed,
           ),
@@ -690,7 +690,7 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
           ),
           Switch.adaptive(
             value: _mix,
-            activeColor: ChristmasPremiumApp.red,
+            activeThumbColor: ChristmasPremiumApp.red,
             onChanged: _changeMix,
           ),
         ],
