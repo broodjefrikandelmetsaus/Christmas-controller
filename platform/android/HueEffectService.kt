@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 class HueEffectService : Service() {
@@ -51,9 +52,9 @@ class HueEffectService : Service() {
     private data class HueColor(val hue: Int, val saturation: Int, val brightness: Int)
 
     private val palette = listOf(
+        HueColor(8500, 190, 205),    // warm gold
         HueColor(0, 245, 190),       // deep red
         HueColor(25500, 220, 185),   // evergreen
-        HueColor(8500, 190, 205),    // warm gold
         HueColor(10500, 145, 170)    // soft champagne
     )
 
@@ -217,7 +218,7 @@ class HueEffectService : Service() {
             override fun checkServerTrusted(chain: Array<out X509Certificate>, authType: String) = Unit
         }
         val sslContext = SSLContext.getInstance("TLS")
-        sslContext.init(null, arrayOf(trustManager), SecureRandom())
+        sslContext.init(null, arrayOf<TrustManager>(trustManager), SecureRandom())
         connection.sslSocketFactory = sslContext.socketFactory
         connection.hostnameVerifier = HostnameVerifier { _, _ -> true }
         connection.requestMethod = method
