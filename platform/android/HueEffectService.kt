@@ -183,7 +183,14 @@ class HueEffectService : Service() {
                 if (isPrivateIpv4(bridgeIp) && username.isNotBlank()) {
                     // Restore only these eight lights to warm cream, at about 55% brightness.
                     val warmCream = HueColor(9000, 105, 140)
-                    lightIds.forEach { id -> putLightState(id, warmCream) }
+                    lightIds.forEach { id ->
+                        try {
+                            putLightState(id, warmCream)
+                        } catch (lightError: Exception) {
+                            // Keep restoring the remaining participating lights if one bulb is offline.
+                            Log.e(TAG, "Restore failed for participating Hue light $id.", lightError)
+                        }
+                    }
                 }
             } catch (error: Exception) {
                 Log.e(TAG, "Could not restore all Christmas lights.", error)
