@@ -120,6 +120,10 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
   Future<void> _loadSavedSettings() async {
     final host = await _storage.read(key: 'bridge_ip');
     final username = await _storage.read(key: 'hue_username');
+    final savedSpeed = double.tryParse(
+      await _storage.read(key: 'effect_speed') ?? '',
+    );
+    final savedMix = await _storage.read(key: 'effect_mix');
     if (!mounted) return;
 
     _ipController.text = host ?? '192.168.178.59';
@@ -131,6 +135,8 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
     if (!mounted) return;
     setState(() {
       _serviceRunning = running;
+      _speed = (savedSpeed ?? 1.0).clamp(0.5, 2.5).toDouble();
+      _mix = savedMix == 'true';
       _statusMessage = running
           ? 'De kerstanimatie draait op de achtergrond.'
           : 'Verbind met je Hue Bridge om te beginnen.';
@@ -317,11 +323,13 @@ class _ChristmasHomePageState extends State<ChristmasHomePage>
 
   Future<void> _changeMix(bool value) async {
     setState(() => _mix = value);
+    await _storage.write(key: 'effect_mix', value: value.toString());
     await _updateRunningService();
   }
 
   Future<void> _changeSpeed(double value) async {
     setState(() => _speed = double.parse(value.toStringAsFixed(1)));
+    await _storage.write(key: 'effect_speed', value: _speed.toString());
     await _updateRunningService();
   }
 
